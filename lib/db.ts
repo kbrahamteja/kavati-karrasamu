@@ -1,18 +1,27 @@
 export function hasDbUrl() {
   const url =
+    process.env.NEON_DATABASE_URL ||
+    process.env.NEON_POSTGRES_URL ||
+    process.env.NEON_POSTGRES_PRISMA_URL ||
+    process.env.NEON_POSTGRES_URL_NON_POOLING ||
     process.env.POSTGRES_URL ||
     process.env.POSTGRES_PRISMA_URL ||
     process.env.POSTGRES_URL_NON_POOLING
-  return typeof url === "string" && /postgresql?:\/\//i.test(url)
+  return typeof url === "string" && /postgres(ql)?:\/\//i.test(url)
 }
 
 import { neon } from "@neondatabase/serverless"
 
 export function getSql() {
   const url =
+    process.env.NEON_DATABASE_URL ||
+    process.env.NEON_POSTGRES_URL ||
+    process.env.NEON_POSTGRES_PRISMA_URL ||
+    process.env.NEON_POSTGRES_URL_NON_POOLING ||
     process.env.POSTGRES_URL ||
     process.env.POSTGRES_PRISMA_URL ||
     process.env.POSTGRES_URL_NON_POOLING
+
   if (!url) {
     throw new Error("Database URL missing")
   }

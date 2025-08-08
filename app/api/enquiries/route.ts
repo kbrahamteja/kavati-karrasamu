@@ -1,5 +1,4 @@
 import { getSql, ensureEnquiries, hasDbUrl } from "@/lib/db"
-import { crypto } from "crypto"
 
 export async function GET() {
   // If DB URL is not present or invalid, respond with an empty list
@@ -48,7 +47,7 @@ export async function POST(req: Request) {
     }
     const sql = getSql()
     await ensureEnquiries(sql)
-    const id = crypto.randomUUID()
+    const id = (globalThis.crypto?.randomUUID?.() as string) || Math.random().toString(36).slice(2)
     const createdAt = new Date().toISOString()
     const handled = false
     await sql/* sql */`

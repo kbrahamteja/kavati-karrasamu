@@ -17,16 +17,22 @@ export function EnquiryForm({ locale }: { locale: string }) {
   const [message, setMessage] = useState("")
   const [sent, setSent] = useState(false)
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!name || !email || !message) return
-    addEnquiry({ name, email, phone, message })
-    setName("")
-    setEmail("")
-    setPhone("")
-    setMessage("")
-    setSent(true)
-    setTimeout(() => setSent(false), 2500)
+    try {
+      await addEnquiry({ name, email, phone, message })
+      setName("")
+      setEmail("")
+      setPhone("")
+      setMessage("")
+      setSent(true)
+      setTimeout(() => setSent(false), 2500)
+    } catch {
+      // Already handled optimistically
+      setSent(true)
+      setTimeout(() => setSent(false), 2500)
+    }
   }
 
   return (

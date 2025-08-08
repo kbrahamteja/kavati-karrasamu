@@ -62,6 +62,7 @@ type Action =
   | { type: "ADD_LOCATION"; payload: Omit<Location, "id"> }
   | { type: "UPDATE_LOCATION"; id: string; payload: Partial<Location> }
   | { type: "REMOVE_LOCATION"; id: string }
+  | { type: "SET_ENQUIRIES"; payload: Enquiry[] }
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -99,6 +100,8 @@ function reducer(state: State, action: Action): State {
       return { ...state, locations: state.locations.map((l) => (l.id === action.id ? { ...l, ...action.payload } : l)) }
     case "REMOVE_LOCATION":
       return { ...state, locations: state.locations.filter((l) => l.id !== action.id) }
+    case "SET_ENQUIRIES":
+      return { ...state, enquiries: action.payload }
     default:
       return state
   }
@@ -114,9 +117,9 @@ const ContentContext = createContext<{
   removeEvent: (id: string) => void
   addMedia: (payload: Omit<MediaItem, "id">) => void
   removeMedia: (id: string) => void
-  addEnquiry: (payload: Omit<Enquiry, "id" | "createdAt" | "handled">) => void
-  markEnquiryHandled: (id: string) => void
-  removeEnquiry: (id: string) => void
+  addEnquiry: (payload: Omit<Enquiry, "id" | "createdAt" | "handled">) => Promise<void>
+  markEnquiryHandled: (id: string) => Promise<void>
+  removeEnquiry: (id: string) => Promise<void>
   addLocation: (payload: Omit<Location, "id">) => void
   updateLocation: (id: string, payload: Partial<Location>) => void
   removeLocation: (id: string) => void
@@ -162,6 +165,17 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [state])
 
+  useEffect(() => {
+    ;(async () => {
+      try {
+        const res = await fetch("/api/enquiries", { cache: "no-store" })
+        if (!res.ok) return
+        const data = (await res.json()) as { enquiries: Enquiry[] }
+        dispatch({ type: "SET_ENQUIRIES", payload: data.enquiries })
+      } catch {}
+    })()
+  }, [])
+
   const api = useMemo(() => {
     return {
       state,
@@ -173,9 +187,46 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       removeEvent: (id: string) => dispatch({ type: "REMOVE_EVENT", id }),
       addMedia: (payload: Omit<MediaItem, "id">) => dispatch({ type: "ADD_MEDIA", payload }),
       removeMedia: (id: string) => dispatch({ type: "REMOVE_MEDIA", id }),
-      addEnquiry: (payload: Omit<Enquiry, "id" | "createdAt" | "handled">) => dispatch({ type: "ADD_ENQUIRY", payload }),
-      markEnquiryHandled: (id: string) => dispatch({ type: "MARK_ENQUIRY_HANDLED", id }),
-      removeEnquiry: (id: string) => dispatch({ type: "REMOVE_ENQUIRY", id }),
+      addEnquiry: async (payload) => {
+        try {
+          const res = await fetch("/api/enquiries", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          })
+          if (!res.ok) throw new Error()
+          const created = (await res.json()) as Enquiry
+          // Insert newest first (same behavior as before)
+          dispatch({
+            type: "SET_ENQUIRIES",
+            payload: [created, ...state.enquiries.filter((e) => e.id !== created.id)],
+          })
+        } catch {
+          // Fallback: optimistic local insert
+          dispatch({ type: "ADD_ENQUIRY", payload })
+        }
+      },
+
+      markEnquiryHandled: async (id) => {
+        try {
+          const res = await fetch(`/api/enquiries/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ handled: true }),
+          })
+          if (!res.ok) throw new Error()
+          dispatch({ type: "MARK_ENQUIRY_HANDLED", id })
+        } catch {
+          dispatch({ type: "MARK_ENQUIRY_HANDLED", id })
+        }
+      },
+
+      removeEnquiry: async (id) => {
+        try {
+          await fetch(`/api/enquiries/${id}`, { method: "DELETE" })
+        } catch {}
+        dispatch({ type: "REMOVE_ENQUIRY", id })
+      },
       addLocation: (payload: Omit<Location, "id">) => dispatch({ type: "ADD_LOCATION", payload }),
       updateLocation: (id: string, payload: Partial<Location>) => dispatch({ type: "UPDATE_LOCATION", id, payload }),
       removeLocation: (id: string) => dispatch({ type: "REMOVE_LOCATION", id }),

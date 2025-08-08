@@ -62,7 +62,7 @@ function Header({ locale }: { locale: string }) {
     { href: `/${locale}/admin/settings`, label: t(locale, "admin_settings_title") || "Settings" },
   ]
 
-  const showInlineNav = !(isAdmin && isAdminRoute)
+  const showInlineNav = !isAdminRoute
   const inlineLinks = isAdmin ? adminNav : publicNav
 
   return (
@@ -168,7 +168,11 @@ function Header({ locale }: { locale: string }) {
 
         {/* Right controls */}
         <div className="ml-auto flex items-center gap-1 md:gap-2">
-          {/* Admin buttons on the left side of the right-controls row */}
+          {/* Language and Theme first */}
+          <LanguageSwitcher currentLocale={locale} />
+          <ColorPicker />
+
+          {/* Auth actions last (right-most) */}
           {!isAdmin ? (
             <Link href={`/${locale}/admin/login`} className="hidden sm:inline-flex">
               <Button variant="outline" size="sm">
@@ -192,12 +196,6 @@ function Header({ locale }: { locale: string }) {
               </Button>
             </>
           )}
-
-          {/* Language + Theme pinned to the far right */}
-          <div className="ml-2 flex items-center gap-1 md:gap-2">
-            <LanguageSwitcher currentLocale={locale} />
-            <ColorPicker />
-          </div>
         </div>
       </div>
     </header>

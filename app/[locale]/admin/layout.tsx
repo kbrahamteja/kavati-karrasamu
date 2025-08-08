@@ -34,9 +34,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="container mx-auto px-4 py-6">
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-        <aside className="hidden lg:block border rounded-md p-4 h-fit sticky top-4">
-          <AdminNav locale={locale} />
+      <div className="grid gap-6 md:grid-cols-[240px_1fr]">
+        <aside
+          className="hidden md:block border rounded-md bg-white/70 backdrop-blur sticky top-16 max-h-[calc(100vh-5rem)] overflow-y-auto"
+          aria-label="Admin navigation"
+        >
+          <div className="p-3">
+            <AdminNav locale={locale} />
+          </div>
         </aside>
         <section>{children}</section>
       </div>

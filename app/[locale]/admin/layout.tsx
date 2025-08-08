@@ -8,6 +8,7 @@ import { useParams, usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Menu } from 'lucide-react'
+import { UnauthorizedPage } from "@/components/unauthorized"
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { isAdmin } = useAuth()
@@ -31,13 +32,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!isAdmin) {
     return (
       <div className="container mx-auto px-4 py-10">
-        <div className="max-w-lg">
-          <h1 className="text-2xl font-bold mb-2">Unauthorized</h1>
-          <p className="text-muted-foreground mb-4">You need to log in as admin to access this page.</p>
-          <Link href={`/${locale}/admin/login`}>
-            <Button>Go to Login</Button>
-          </Link>
-        </div>
+        <UnauthorizedPage
+          loginHref={`/${locale}/admin/login`}
+          homeHref={`/${locale}`}
+          title="Unauthorized"
+          description="You need to log in as admin to access this page."
+        />
       </div>
     )
   }

@@ -1,5 +1,7 @@
 "use client"
 
+import type React from "react"
+
 import { createContext, useContext, useEffect, useMemo, useReducer } from "react"
 import { initialSeed } from "@/lib/sample-data"
 import { nanoid } from "nanoid"
@@ -35,7 +37,14 @@ export type Enquiry = {
   handled: boolean
 }
 export type Location = { id: string; city?: string; state?: string; country: string; active: boolean }
-export type Org = { name: string; tagline: string; about: string; socials?: Record<string, string> }
+export type Org = {
+  name: string
+  tagline: string
+  about: string
+  socials?: Record<string, string>
+  website?: string
+  contactEmail?: string
+}
 
 type State = {
   slides: Slide[]
@@ -63,6 +72,7 @@ type Action =
   | { type: "UPDATE_LOCATION"; id: string; payload: Partial<Location> }
   | { type: "REMOVE_LOCATION"; id: string }
   | { type: "SET_ENQUIRIES"; payload: Enquiry[] }
+  | { type: "UPDATE_ORG"; payload: Partial<Org> }
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -102,6 +112,8 @@ function reducer(state: State, action: Action): State {
       return { ...state, locations: state.locations.filter((l) => l.id !== action.id) }
     case "SET_ENQUIRIES":
       return { ...state, enquiries: action.payload }
+    case "UPDATE_ORG":
+      return { ...state, org: { ...state.org, ...action.payload } }
     default:
       return state
   }
@@ -123,6 +135,8 @@ const ContentContext = createContext<{
   addLocation: (payload: Omit<Location, "id">) => void
   updateLocation: (id: string, payload: Partial<Location>) => void
   removeLocation: (id: string) => void
+  reloadEnquiries: () => Promise<void>
+  updateOrg: (payload: Partial<Org>) => void
 } | null>(null)
 
 const STORAGE_KEY = "kk_content_v1"
@@ -132,48 +146,44 @@ function mergeSeed(seed: State, persisted: Partial<State> | null): State {
   if (!persisted || typeof persisted !== "object") return seed
   return {
     ...seed,
-    slides: Array.isArray(persisted.slides) ? persisted.slides as Slide[] : seed.slides,
-    events: Array.isArray(persisted.events) ? persisted.events as EventItem[] : seed.events,
-    media: Array.isArray(persisted.media) ? persisted.media as MediaItem[] : seed.media,
-    enquiries: Array.isArray(persisted.enquiries) ? persisted.enquiries as Enquiry[] : seed.enquiries,
-    locations: Array.isArray(persisted.locations) ? persisted.locations as Location[] : seed.locations,
+    slides: Array.isArray(persisted.slides) ? (persisted.slides as Slide[]) : seed.slides,
+    events: Array.isArray(persisted.events) ? (persisted.events as EventItem[]) : seed.events,
+    media: Array.isArray(persisted.media) ? (persisted.media as MediaItem[]) : seed.media,
+    enquiries: Array.isArray(persisted.enquiries) ? (persisted.enquiries as Enquiry[]) : seed.enquiries,
+    locations: Array.isArray(persisted.locations) ? (persisted.locations as Location[]) : seed.locations,
     org: persisted.org ? { ...seed.org, ...persisted.org } : seed.org,
     supportedLocales: Array.isArray(persisted.supportedLocales) ? persisted.supportedLocales : seed.supportedLocales,
   }
 }
 
 export function ContentProvider({ children }: { children: React.ReactNode }) {
-  // Lazy initializer reads localStorage once and returns an initial state object
-  const [state, dispatch] = useReducer(
-    reducer,
-    initialSeed,
-    (seed) => {
-      try {
-        const raw = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null
-        const parsed = raw ? (JSON.parse(raw) as Partial<State>) : null
-        return mergeSeed(seed as State, parsed)
-      } catch {
-        return seed as State
-      }
+  const [state, dispatch] = useReducer(reducer, initialSeed, (seed) => {
+    try {
+      const raw = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null
+      const parsed = raw ? (JSON.parse(raw) as Partial<State>) : null
+      return mergeSeed(seed as State, parsed)
+    } catch {
+      return seed as State
     }
-  )
+  })
 
-  // Persist on change
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
     } catch {}
   }, [state])
 
+  const reloadEnquiries = async () => {
+    try {
+      const res = await fetch("/api/enquiries", { cache: "no-store" })
+      if (!res.ok) return
+      const data = (await res.json()) as { enquiries: Enquiry[] }
+      dispatch({ type: "SET_ENQUIRIES", payload: data.enquiries })
+    } catch {}
+  }
+
   useEffect(() => {
-    ;(async () => {
-      try {
-        const res = await fetch("/api/enquiries", { cache: "no-store" })
-        if (!res.ok) return
-        const data = (await res.json()) as { enquiries: Enquiry[] }
-        dispatch({ type: "SET_ENQUIRIES", payload: data.enquiries })
-      } catch {}
-    })()
+    void reloadEnquiries()
   }, [])
 
   const api = useMemo(() => {
@@ -196,17 +206,14 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
           })
           if (!res.ok) throw new Error()
           const created = (await res.json()) as Enquiry
-          // Insert newest first (same behavior as before)
           dispatch({
             type: "SET_ENQUIRIES",
             payload: [created, ...state.enquiries.filter((e) => e.id !== created.id)],
           })
         } catch {
-          // Fallback: optimistic local insert
           dispatch({ type: "ADD_ENQUIRY", payload })
         }
       },
-
       markEnquiryHandled: async (id) => {
         try {
           const res = await fetch(`/api/enquiries/${id}`, {
@@ -220,7 +227,6 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
           dispatch({ type: "MARK_ENQUIRY_HANDLED", id })
         }
       },
-
       removeEnquiry: async (id) => {
         try {
           await fetch(`/api/enquiries/${id}`, { method: "DELETE" })
@@ -230,6 +236,8 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       addLocation: (payload: Omit<Location, "id">) => dispatch({ type: "ADD_LOCATION", payload }),
       updateLocation: (id: string, payload: Partial<Location>) => dispatch({ type: "UPDATE_LOCATION", id, payload }),
       removeLocation: (id: string) => dispatch({ type: "REMOVE_LOCATION", id }),
+      reloadEnquiries,
+      updateOrg: (payload) => dispatch({ type: "UPDATE_ORG", payload }),
     }
   }, [state])
 

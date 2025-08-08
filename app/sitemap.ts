@@ -2,11 +2,10 @@ import type { MetadataRoute } from 'next'
 
 const BASE =
   process.env.NEXT_PUBLIC_SITE_URL ||
-  // Fallback; update to your production URL if available
   'https://kavati-karrasamu.vercel.app'
 
-const locales = ['en', 'ta', 'te'] as const
-const staticPaths = ['', 'events', 'gallery', 'contact']
+const locales = ['en', 'en-au', 'es', 'de', 'fr', 'hi', 'kn', 'ta', 'te'] as const
+const staticPaths = ['', 'events', 'gallery', 'contact', 'terms']
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()

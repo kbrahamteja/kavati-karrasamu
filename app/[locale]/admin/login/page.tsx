@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import { useRouter, useParams } from "next/navigation"
+import { t } from "@/lib/i18n"
 
 export default function AdminLoginPage() {
   const { login, isAdmin } = useAuth()
@@ -31,17 +32,17 @@ export default function AdminLoginPage() {
     <div className="max-w-md mx-auto">
       <Card className="border-2 bg-white/85" style={{ borderColor: "var(--theme-primary)" }}>
         <CardHeader>
-          <CardTitle>Admin Login</CardTitle>
-          <CardDescription>Use your admin credentials to access the dashboard.</CardDescription>
+          <CardTitle>{t(locale, "admin_login_title")}</CardTitle>
+          <CardDescription>{t(locale, "admin_login_desc")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="grid gap-4" onSubmit={onSubmit}>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t(locale, "email")}</Label>
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t(locale, "password")}</Label>
               <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
@@ -54,11 +55,11 @@ export default function AdminLoginPage() {
                 borderColor: "var(--theme-primary)",
               }}
             >
-              Login
+              {t(locale, "login_button")}
             </Button>
             {!isAdmin && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Demo credentials prefilled. Replace with a proper auth provider later.
+                {t(locale, "login_hint")}
               </p>
             )}
           </form>

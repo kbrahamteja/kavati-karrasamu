@@ -1,47 +1,48 @@
 "use client"
 
 import { useContent } from "@/components/content-provider"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Trash2 } from 'lucide-react'
 import { useState } from "react"
+import { useParams } from "next/navigation"
+import { t } from "@/lib/i18n"
 
 export default function ManageLocations() {
   const { state, addLocation, updateLocation, removeLocation } = useContent()
   const [form, setForm] = useState({ city: "", state: "", country: "", active: true })
+  const params = useParams()
+  const locale = (params?.locale as string) || "en"
 
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Locations</h1>
-        <p className="text-muted-foreground">Manage supported cities, states, and countries for coaching services.</p>
+        <h1 className="text-2xl font-bold">{t(locale, "admin_locations_title")}</h1>
+        <p className="text-muted-foreground">{t(locale, "admin_locations_subtitle")}</p>
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Add location</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4">
+        <CardContent className="grid gap-4 pt-6">
           <div className="grid sm:grid-cols-3 gap-2">
             <div className="grid gap-2">
-              <Label>City</Label>
+              <Label>{t(locale, "city_label")}</Label>
               <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
             </div>
             <div className="grid gap-2">
-              <Label>State</Label>
+              <Label>{t(locale, "state_label")}</Label>
               <Input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
             </div>
             <div className="grid gap-2">
-              <Label>Country</Label>
+              <Label>{t(locale, "country_label")}</Label>
               <Input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} />
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
-            <span className="text-sm">Active</span>
+            <span className="text-sm">{t(locale, "active_label")}</span>
           </div>
           <Button
             onClick={() => {
@@ -50,7 +51,7 @@ export default function ManageLocations() {
               setForm({ city: "", state: "", country: "", active: true })
             }}
           >
-            Add Location
+            {t(locale, "add_location_button")}
           </Button>
         </CardContent>
       </Card>
@@ -62,31 +63,31 @@ export default function ManageLocations() {
               <div className="grid gap-2 sm:grid-cols-3">
                 <Input
                   value={l.city || ""}
-                  placeholder="City"
+                  placeholder={t(locale, "city_label")}
                   onChange={(e) => updateLocation(l.id, { city: e.target.value })}
                 />
                 <Input
                   value={l.state || ""}
-                  placeholder="State"
+                  placeholder={t(locale, "state_label")}
                   onChange={(e) => updateLocation(l.id, { state: e.target.value })}
                 />
                 <Input
                   value={l.country || ""}
-                  placeholder="Country"
+                  placeholder={t(locale, "country_label")}
                   onChange={(e) => updateLocation(l.id, { country: e.target.value })}
                 />
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Active</span>
+                <span className="text-sm text-muted-foreground">{t(locale, "active_label")}</span>
                 <input
-                  aria-label="Active"
+                  aria-label={t(locale, "active_label")}
                   type="checkbox"
                   checked={l.active}
                   onChange={(e) => updateLocation(l.id, { active: e.target.checked })}
                 />
                 <Button variant="destructive" size="sm" onClick={() => removeLocation(l.id)}>
                   <Trash2 className="h-4 w-4 mr-1" />
-                  Delete
+                  {t(locale, "delete")}
                 </Button>
               </div>
             </CardContent>

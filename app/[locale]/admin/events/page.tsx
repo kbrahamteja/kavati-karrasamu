@@ -10,9 +10,13 @@ import { Switch } from "@/components/ui/switch"
 import { Trash2 } from 'lucide-react'
 import { useState } from "react"
 import { DropzoneUpload } from "@/components/dropzone-upload"
+import { useParams } from "next/navigation"
+import { t } from "@/lib/i18n"
 
 export default function ManageEvents() {
   const { state, addEvent, updateEvent, removeEvent } = useContent()
+  const params = useParams()
+  const locale = (params?.locale as string) || "en"
 
   const [form, setForm] = useState({
     title: "",
@@ -29,21 +33,21 @@ export default function ManageEvents() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Events</h1>
-        <p className="text-muted-foreground">Create and manage events.</p>
+        <h1 className="text-2xl font-bold">{t(locale, "admin_events_title")}</h1>
+        <p className="text-muted-foreground">{t(locale, "admin_events_subtitle")}</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Add new event</CardTitle>
+          <CardTitle>{t(locale, "add_event_button")}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="grid gap-2">
-            <Label>Title</Label>
+            <Label>{t(locale, "title_label")}</Label>
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           </div>
           <div className="grid gap-2">
-            <Label>Date & Time</Label>
+            <Label>{t(locale, "date_time_label")}</Label>
             <Input
               type="datetime-local"
               value={form.date}
@@ -51,43 +55,43 @@ export default function ManageEvents() {
             />
           </div>
           <div className="grid gap-2">
-            <Label>Image URL</Label>
+            <Label>{t(locale, "image_url_label")}</Label>
             <Input placeholder="https://..." value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} />
-            <div className="text-xs text-muted-foreground">Or drag and drop below:</div>
+            <div className="text-xs text-muted-foreground">{t(locale, "drag_below")}</div>
             <DropzoneUpload
               accept="image/*"
               multiple={false}
               onUploaded={(u) => setForm({ ...form, imageUrl: u })}
               className="h-32 w-full"
-              label="Drag & drop image here, or click to select"
+              label={t(locale, "drop_label")}
             />
           </div>
           <div className="grid sm:grid-cols-3 gap-2">
             <div className="grid gap-2">
-              <Label>Location (text)</Label>
+              <Label>{t(locale, "location_text_label")}</Label>
               <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
             </div>
             <div className="grid gap-2">
-              <Label>City</Label>
+              <Label>{t(locale, "city_label")}</Label>
               <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
             </div>
             <div className="grid gap-2">
-              <Label>State</Label>
+              <Label>{t(locale, "state_label")}</Label>
               <Input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
             </div>
           </div>
           <div className="grid sm:grid-cols-2 gap-2">
             <div className="grid gap-2">
-              <Label>Country</Label>
+              <Label>{t(locale, "country_label")}</Label>
               <Input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} />
             </div>
             <div className="flex items-center gap-2 mt-6">
               <Switch checked={form.isPublished} onCheckedChange={(v) => setForm({ ...form, isPublished: v })} />
-              <span className="text-sm">Published</span>
+              <span className="text-sm">{t(locale, "published_label")}</span>
             </div>
           </div>
           <div className="grid gap-2">
-            <Label>Description</Label>
+            <Label>{t(locale, "description_label")}</Label>
             <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </div>
           <Button
@@ -107,7 +111,7 @@ export default function ManageEvents() {
               })
             }}
           >
-            Add Event
+            {t(locale, "add_event_button")}
           </Button>
         </CardContent>
       </Card>
@@ -124,32 +128,37 @@ export default function ManageEvents() {
               )}
               <CardContent className="grid gap-2 pt-4">
                 <div className="grid gap-2">
-                  <Label className="text-xs text-muted-foreground">Replace image (drag below)</Label>
+                  <Label className="text-xs text-muted-foreground">{t(locale, "replace_image")}</Label>
                   <DropzoneUpload
                     accept="image/*"
                     multiple={false}
                     onUploaded={(u) => updateEvent(ev.id, { imageUrl: u })}
                     className="h-28 w-full"
-                    label="Drag & drop image here to replace"
+                    label={t(locale, "drop_label_replace")}
                   />
                 </div>
-                <Input value={ev.imageUrl || ""} onChange={(e) => updateEvent(ev.id, { imageUrl: e.target.value })} placeholder="Image URL" />
-                <Input value={ev.title} onChange={(e) => updateEvent(ev.id, { title: e.target.value })} />
+                <Input value={ev.imageUrl || ""} onChange={(e) => updateEvent(ev.id, { imageUrl: e.target.value })} placeholder={t(locale, "image_url_label")} />
+                <Input value={ev.title} onChange={(e) => updateEvent(ev.id, { title: e.target.value })} placeholder={t(locale, "title_label")} />
                 <Input type="datetime-local" value={ev.date.slice(0, 16)} onChange={(e) => updateEvent(ev.id, { date: e.target.value })} />
-                <Input value={ev.location || ""} onChange={(e) => updateEvent(ev.id, { location: e.target.value })} placeholder="Location" />
+                <Input value={ev.location || ""} onChange={(e) => updateEvent(ev.id, { location: e.target.value })} placeholder={t(locale, "location_text_label")} />
                 <div className="grid grid-cols-3 gap-2">
-                  <Input value={ev.city || ""} onChange={(e) => updateEvent(ev.id, { city: e.target.value })} placeholder="City" />
-                  <Input value={ev.state || ""} onChange={(e) => updateEvent(ev.id, { state: e.target.value })} placeholder="State" />
-                  <Input value={ev.country || ""} onChange={(e) => updateEvent(ev.id, { country: e.target.value })} placeholder="Country" />
+                  <Input value={ev.city || ""} onChange={(e) => updateEvent(ev.id, { city: e.target.value })} placeholder={t(locale, "city_label")} />
+                  <Input value={ev.state || ""} onChange={(e) => updateEvent(ev.id, { state: e.target.value })} placeholder={t(locale, "state_label")} />
+                  <Input value={ev.country || ""} onChange={(e) => updateEvent(ev.id, { country: e.target.value })} placeholder={t(locale, "country_label")} />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">Published</span>
-                  <input aria-label="Published" type="checkbox" checked={!!ev.isPublished} onChange={(e) => updateEvent(ev.id, { isPublished: e.target.checked })} />
+                  <span className="text-xs text-muted-foreground">{t(locale, "published_inline")}</span>
+                  <input
+                    aria-label={t(locale, "published_inline")}
+                    type="checkbox"
+                    checked={!!ev.isPublished}
+                    onChange={(e) => updateEvent(ev.id, { isPublished: e.target.checked })}
+                  />
                 </div>
-                <Textarea value={ev.description || ""} onChange={(e) => updateEvent(ev.id, { description: e.target.value })} placeholder="Description" />
+                <Textarea value={ev.description || ""} onChange={(e) => updateEvent(ev.id, { description: e.target.value })} placeholder={t(locale, "description_label")} />
                 <Button variant="destructive" onClick={() => removeEvent(ev.id)}>
                   <Trash2 className="h-4 w-4 mr-1" />
-                  Delete
+                  {t(locale, "delete")}
                 </Button>
               </CardContent>
             </Card>

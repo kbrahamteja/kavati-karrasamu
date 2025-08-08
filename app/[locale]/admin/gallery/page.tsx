@@ -9,9 +9,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Trash2 } from 'lucide-react'
 import { useState } from "react"
 import { DropzoneUpload } from "@/components/dropzone-upload"
+import { useParams } from "next/navigation"
+import { t } from "@/lib/i18n"
 
 export default function ManageGallery() {
   const { state, addMedia, removeMedia } = useContent()
+  const params = useParams()
+  const locale = (params?.locale as string) || "en"
+
   const [type, setType] = useState<"image" | "video" | "instagram">("image")
   const [url, setUrl] = useState("")
   const [title, setTitle] = useState("")
@@ -29,38 +34,37 @@ export default function ManageGallery() {
 
   const showUploader = type === "image" || type === "video"
   const urlLabel =
-    type === "image" ? "Image URL" : type === "video" ? "Video URL" : "Instagram Post/Reel URL"
+    type === "image" ? t(locale, "image_label") + " URL" : type === "video" ? t(locale, "video_label") + " URL" : t(locale, "instagram_label") + " URL"
 
-  const acceptForType =
-    type === "image" ? "image/*" : type === "video" ? "video/*" : "image/*,video/*"
+  const acceptForType = type === "image" ? "image/*" : type === "video" ? "video/*" : "image/*,video/*"
 
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Gallery</h1>
-        <p className="text-muted-foreground">Upload or link images, videos, or Instagram posts.</p>
+        <h1 className="text-2xl font-bold">{t(locale, "admin_gallery_title")}</h1>
+        <p className="text-muted-foreground">{t(locale, "admin_gallery_subtitle")}</p>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Add media</CardTitle>
+          <CardTitle>{t(locale, "add_media")}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="grid gap-2 sm:grid-cols-3">
             <div className="grid gap-2">
-              <Label>Type</Label>
+              <Label>{t(locale, "type_label")}</Label>
               <Select value={type} onValueChange={(v) => setType(v as any)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={t(locale, "type_label")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="image">Image</SelectItem>
-                  <SelectItem value="video">Video</SelectItem>
-                  <SelectItem value="instagram">Instagram</SelectItem>
+                  <SelectItem value="image">{t(locale, "image_label")}</SelectItem>
+                  <SelectItem value="video">{t(locale, "video_label")}</SelectItem>
+                  <SelectItem value="instagram">{t(locale, "instagram_label")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="sm:col-span-2 grid gap-2">
-              <Label>Title (optional)</Label>
+              <Label>{t(locale, "title_optional_label")}</Label>
               <Input value={title} onChange={(e) => setTitle(e.target.value)} />
             </div>
           </div>
@@ -70,26 +74,25 @@ export default function ManageGallery() {
             <Input placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
             {showUploader && (
               <>
-                <div className="text-xs text-muted-foreground">Or drag files below:</div>
+                <div className="text-xs text-muted-foreground">{t(locale, "drag_files_below")}</div>
                 <DropzoneUpload
                   accept={acceptForType}
                   multiple={true}
                   onUploaded={(u, file) => {
-                    // Add each uploaded file immediately
                     addMedia({
                       type,
                       url: u,
                       title: title || file.name,
                     })
                   }}
-                  label="Drag & drop files here, or click to select"
+                  label={t(locale, "drop_label")}
                   className="h-32 w-full"
                 />
               </>
             )}
             {type === "instagram" && (
               <p className="text-xs text-muted-foreground">
-                Paste a public Instagram Post or Reel URL, e.g. https://www.instagram.com/reel/xxxxx/
+                {"Paste a public Instagram Post or Reel URL, e.g. https://www.instagram.com/reel/xxxxx/"}
               </p>
             )}
           </div>
@@ -102,7 +105,7 @@ export default function ManageGallery() {
               setTitle("")
             }}
           >
-            Add Media
+            {t(locale, "add_media_button")}
           </Button>
         </CardContent>
       </Card>
@@ -116,7 +119,7 @@ export default function ManageGallery() {
               <video className="w-full h-40 object-cover" src={m.url} controls />
             ) : (
               <div className="w-full h-40 flex items-center justify-center text-xs text-muted-foreground">
-                Instagram: {m.url}
+                {"Instagram: "}{m.url}
               </div>
             )}
             <CardContent className="pt-4 flex items-center justify-between">
@@ -130,7 +133,7 @@ export default function ManageGallery() {
                 }}
               >
                 <Trash2 className="h-4 w-4 mr-1" />
-                Delete
+                {t(locale, "delete")}
               </Button>
             </CardContent>
           </Card>

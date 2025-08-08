@@ -26,7 +26,6 @@ export const initialSeed = {
     },
   ] as EventItem[],
   media: [
-    // Instagram reels you provided
     {
       id: "ig1",
       type: "instagram",
@@ -57,7 +56,6 @@ export const initialSeed = {
       url: "https://www.instagram.com/reel/DKilxrUPae3/?igsh=MTRjNGtueThnd3oyMA==",
       title: "Instagram Reel 5",
     },
-    // Existing sample media
     {
       id: "m1",
       type: "image",
@@ -88,6 +86,9 @@ export const initialSeed = {
       facebook: "https://facebook.com/",
       instagram: "https://instagram.com/",
     },
+    // Admin can set these from Settings; left blank by default
+    website: "",
+    contactEmail: "",
   } as Org,
-  supportedLocales: ["en", "ta", "te"],
+  supportedLocales: ["en", "en-au", "es", "de", "fr", "hi", "kn", "ta", "te"],
 }

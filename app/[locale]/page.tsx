@@ -27,7 +27,7 @@ export default function HomePage() {
       <section className="container mx-auto px-4 py-12 grid gap-8 lg:grid-cols-2">
         <div>
           <h2 className="text-2xl font-bold mb-3">{t(locale, "about_title")}</h2>
-          <p className="text-muted-foreground mb-2">{state.org.about}</p>
+          <p className="text-muted-foreground mb-2">{t(locale, "org_about")}</p>
           <Link href={`/${locale}/events`}>
             <Button variant="link" className="px-0">
               {t(locale, "view_all_events")}

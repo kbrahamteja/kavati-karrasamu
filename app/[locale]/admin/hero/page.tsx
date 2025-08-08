@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from "react"
-import { UploadButton } from "@/components/upload-button"
 import { DropzoneUpload } from "@/components/dropzone-upload"
 
 export default function ManageHero() {
@@ -33,16 +32,14 @@ export default function ManageHero() {
           <div className="grid gap-2">
             <Label>Image URL</Label>
             <Input placeholder="https://..." value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} />
-            <div className="text-xs text-muted-foreground">Upload or drag an image:</div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <UploadButton label="Upload image" accept="image/*" onUploaded={(u) => setImageUrl(u)} />
-              <DropzoneUpload
-                accept="image/*"
-                multiple={false}
-                onUploaded={(u) => setImageUrl(u)}
-                label="Drag & drop image here"
-              />
-            </div>
+            <div className="text-xs text-muted-foreground">Or drag and drop below:</div>
+            <DropzoneUpload
+              accept="image/*"
+              multiple={false}
+              onUploaded={(u) => setImageUrl(u)}
+              className="h-32 w-full"
+              label="Drag & drop image here, or click to select"
+            />
           </div>
           <div className="grid gap-2">
             <Label>Title</Label>
@@ -82,23 +79,21 @@ export default function ManageHero() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {state.slides.map((s) => (
           <Card key={s.id} className="overflow-hidden">
-            <img src={s.imageUrl || "/placeholder.svg"} alt={s.title || "Slide image"} className="w-full h-32 object-cover" />
+            <img
+              src={s.imageUrl || "/placeholder.svg"}
+              alt={s.title || "Slide image"}
+              className="w-full h-32 object-cover"
+            />
             <CardContent className="grid gap-2 pt-4">
               <div className="grid gap-2">
-                <div className="text-xs text-muted-foreground">Replace via upload or drag an image below</div>
-                <div className="grid grid-cols-2 gap-2">
-                  <UploadButton
-                    label="Upload"
-                    accept="image/*"
-                    onUploaded={(u) => updateSlide(s.id, { imageUrl: u })}
-                  />
-                  <DropzoneUpload
-                    accept="image/*"
-                    multiple={false}
-                    onUploaded={(u) => updateSlide(s.id, { imageUrl: u })}
-                    label="Drop here to replace"
-                  />
-                </div>
+                <div className="text-xs text-muted-foreground">Replace image by dropping below:</div>
+                <DropzoneUpload
+                  accept="image/*"
+                  multiple={false}
+                  onUploaded={(u) => updateSlide(s.id, { imageUrl: u })}
+                  className="h-28 w-full"
+                  label="Drag & drop image here to replace"
+                />
               </div>
               <Input
                 value={s.imageUrl || ""}

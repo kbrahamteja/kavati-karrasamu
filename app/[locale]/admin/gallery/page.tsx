@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Trash2 } from 'lucide-react'
 import { useState } from "react"
-import { UploadButton } from "@/components/upload-button"
 import { DropzoneUpload } from "@/components/dropzone-upload"
 
 export default function ManageGallery() {
@@ -20,7 +19,11 @@ export default function ManageGallery() {
   async function deleteFromBlob(maybeUrl: string) {
     try {
       if (!maybeUrl.includes("blob.vercel-storage.com")) return
-      await fetch("/api/blob/delete", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: maybeUrl }) })
+      await fetch("/api/blob/delete", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: maybeUrl }),
+      })
     } catch {}
   }
 
@@ -28,7 +31,8 @@ export default function ManageGallery() {
   const urlLabel =
     type === "image" ? "Image URL" : type === "video" ? "Video URL" : "Instagram Post/Reel URL"
 
-  const acceptForType = type === "image" ? "image/*" : type === "video" ? "video/*" : "image/*,video/*"
+  const acceptForType =
+    type === "image" ? "image/*" : type === "video" ? "video/*" : "image/*,video/*"
 
   return (
     <div className="grid gap-6">
@@ -66,32 +70,21 @@ export default function ManageGallery() {
             <Input placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
             {showUploader && (
               <>
-                <div className="text-xs text-muted-foreground">Upload or drag files:</div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <UploadButton
-                    label={`Upload ${type}`}
-                    accept={acceptForType}
-                    onUploaded={(u) => {
-                      if (!title) {
-                        // if no title typed, use the file name — Dropzone will handle that too
-                      }
-                      setUrl(u)
-                    }}
-                  />
-                  <DropzoneUpload
-                    accept={acceptForType}
-                    multiple={true}
-                    onUploaded={(u, file) => {
-                      // For drag & drop, add each uploaded file immediately
-                      addMedia({
-                        type,
-                        url: u,
-                        title: title || file.name,
-                      })
-                    }}
-                    label="Drag & drop files here to add"
-                  />
-                </div>
+                <div className="text-xs text-muted-foreground">Or drag files below:</div>
+                <DropzoneUpload
+                  accept={acceptForType}
+                  multiple={true}
+                  onUploaded={(u, file) => {
+                    // Add each uploaded file immediately
+                    addMedia({
+                      type,
+                      url: u,
+                      title: title || file.name,
+                    })
+                  }}
+                  label="Drag & drop files here, or click to select"
+                  className="h-32 w-full"
+                />
               </>
             )}
             {type === "instagram" && (

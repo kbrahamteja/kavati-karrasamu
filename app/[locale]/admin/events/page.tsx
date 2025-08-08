@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Trash2 } from 'lucide-react'
 import { useState } from "react"
-import { UploadButton } from "@/components/upload-button"
+import { DropzoneUpload } from "@/components/dropzone-upload"
 
 export default function ManageEvents() {
   const { state, addEvent, updateEvent, removeEvent } = useContent()
@@ -53,8 +53,14 @@ export default function ManageEvents() {
           <div className="grid gap-2">
             <Label>Image URL</Label>
             <Input placeholder="https://..." value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} />
-            <div className="text-xs text-muted-foreground">Or upload an image:</div>
-            <UploadButton label="Upload image" accept="image/*" onUploaded={(u) => setForm({ ...form, imageUrl: u })} />
+            <div className="text-xs text-muted-foreground">Or drag and drop below:</div>
+            <DropzoneUpload
+              accept="image/*"
+              multiple={false}
+              onUploaded={(u) => setForm({ ...form, imageUrl: u })}
+              className="h-32 w-full"
+              label="Drag & drop image here, or click to select"
+            />
           </div>
           <div className="grid sm:grid-cols-3 gap-2">
             <div className="grid gap-2">
@@ -114,31 +120,22 @@ export default function ManageEvents() {
               {ev.imageUrl ? (
                 <img src={ev.imageUrl || "/placeholder.svg"} alt={ev.title} className="w-full h-32 object-cover" />
               ) : (
-                <img
-                  src="/placeholder.svg?height=128&width=640"
-                  alt={ev.title}
-                  className="w-full h-32 object-cover"
-                />
+                <img src="/placeholder.svg?height=128&width=640" alt={ev.title} className="w-full h-32 object-cover" />
               )}
               <CardContent className="grid gap-2 pt-4">
-                <div className="flex items-center gap-2">
-                  <Input
-                    value={ev.imageUrl || ""}
-                    onChange={(e) => updateEvent(ev.id, { imageUrl: e.target.value })}
-                    placeholder="Image URL"
-                  />
-                  <UploadButton
-                    label="Replace"
+                <div className="grid gap-2">
+                  <Label className="text-xs text-muted-foreground">Replace image (drag below)</Label>
+                  <DropzoneUpload
                     accept="image/*"
+                    multiple={false}
                     onUploaded={(u) => updateEvent(ev.id, { imageUrl: u })}
+                    className="h-28 w-full"
+                    label="Drag & drop image here to replace"
                   />
                 </div>
+                <Input value={ev.imageUrl || ""} onChange={(e) => updateEvent(ev.id, { imageUrl: e.target.value })} placeholder="Image URL" />
                 <Input value={ev.title} onChange={(e) => updateEvent(ev.id, { title: e.target.value })} />
-                <Input
-                  type="datetime-local"
-                  value={ev.date.slice(0, 16)}
-                  onChange={(e) => updateEvent(ev.id, { date: e.target.value })}
-                />
+                <Input type="datetime-local" value={ev.date.slice(0, 16)} onChange={(e) => updateEvent(ev.id, { date: e.target.value })} />
                 <Input value={ev.location || ""} onChange={(e) => updateEvent(ev.id, { location: e.target.value })} placeholder="Location" />
                 <div className="grid grid-cols-3 gap-2">
                   <Input value={ev.city || ""} onChange={(e) => updateEvent(ev.id, { city: e.target.value })} placeholder="City" />
@@ -147,18 +144,9 @@ export default function ManageEvents() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground">Published</span>
-                  <input
-                    aria-label="Published"
-                    type="checkbox"
-                    checked={!!ev.isPublished}
-                    onChange={(e) => updateEvent(ev.id, { isPublished: e.target.checked })}
-                  />
+                  <input aria-label="Published" type="checkbox" checked={!!ev.isPublished} onChange={(e) => updateEvent(ev.id, { isPublished: e.target.checked })} />
                 </div>
-                <Textarea
-                  value={ev.description || ""}
-                  onChange={(e) => updateEvent(ev.id, { description: e.target.value })}
-                  placeholder="Description"
-                />
+                <Textarea value={ev.description || ""} onChange={(e) => updateEvent(ev.id, { description: e.target.value })} placeholder="Description" />
                 <Button variant="destructive" onClick={() => removeEvent(ev.id)}>
                   <Trash2 className="h-4 w-4 mr-1" />
                   Delete

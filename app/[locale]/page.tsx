@@ -4,7 +4,7 @@ import { useParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { CalendarDays, MapPin, ArrowRight } from "lucide-react"
+import { CalendarDays, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { useContent } from "@/components/content-provider"
 import { HeroSlider } from "@/components/hero-slider"
@@ -13,6 +13,7 @@ import { t } from "@/lib/i18n"
 import { formatDate } from "@/lib/format"
 import { LivePill } from "@/components/live-pill"
 import { isEventLive } from "@/lib/event-utils"
+import { EventAddressLink } from "@/components/event-address-link"
 
 export default function HomePage() {
   const params = useParams()
@@ -67,14 +68,7 @@ export default function HomePage() {
                       <CalendarDays className="h-4 w-4" />
                       <span>{formatDate(ev.date, locale)}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4" />
-                      <span>
-                        {[ev.location, ev.city, ev.state, ev.country]
-                          .filter((p): p is string => typeof p === "string" && p.trim().length > 0)
-                          .join(", ")}
-                      </span>
-                    </div>
+                    <EventAddressLink location={ev.location} city={ev.city} state={ev.state} country={ev.country} />
                   </CardContent>
                 </Card>
               )

@@ -3,11 +3,12 @@
 import { useParams } from "next/navigation"
 import { useContent } from "@/components/content-provider"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { CalendarDays, MapPin } from "lucide-react"
+import { CalendarDays } from "lucide-react"
 import { t } from "@/lib/i18n"
 import { formatDate } from "@/lib/format"
 import { isEventLive } from "@/lib/event-utils"
 import { LivePill } from "@/components/live-pill"
+import { EventAddressLink } from "@/components/event-address-link"
 
 export default function EventsPage() {
   const params = useParams()
@@ -42,14 +43,7 @@ export default function EventsPage() {
                   <CalendarDays className="h-4 w-4" />
                   <span>{formatDate(ev.date, locale)}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
-                  <span>
-                    {[ev.location, ev.city, ev.state, ev.country]
-                      .filter((p): p is string => typeof p === "string" && p.trim().length > 0)
-                      .join(", ")}
-                  </span>
-                </div>
+                <EventAddressLink location={ev.location} city={ev.city} state={ev.state} country={ev.country} />
                 {ev.description && <p className="mt-2 line-clamp-3">{ev.description}</p>}
               </CardContent>
             </Card>

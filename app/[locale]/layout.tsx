@@ -246,11 +246,22 @@ function Footer({ locale }: { locale: string }) {
         </div>
         <div>
           <div className="font-medium mb-2">{t(locale, "contact_title")}</div>
-          <p className="text-sm text-muted-foreground">
-            {t(locale, "india")}: +91 86391 46040 ({t(locale, "kavati_venkat")})
-            <br />
-            USA: +1 (210) 454 6860 ({t(locale, "brahmateja")})
-          </p>
+          <p className="text-sm text-muted-foreground">{t(locale, "enquiry_subtitle")}</p>
+          <div className="mt-3">
+            <Link href={`/${locale}/contact`}>
+              <Button
+                size="sm"
+                className="transition-opacity hover:opacity-90"
+                style={{
+                  backgroundColor: "var(--theme-primary)",
+                  color: "var(--theme-contrast)",
+                  borderColor: "var(--theme-primary)",
+                }}
+              >
+                {t(locale, "contact_title")}
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
       <div className="border-t py-4 text-center text-xs text-muted-foreground">

@@ -29,9 +29,34 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     }
     const cur = rows[0] as any
 
+    // Normalize endDate updates:
+    // - undefined => keep current
+    // - "" (empty string) => clear to null
+    // - non-empty => parse to ISO
+    let nextEndDate: string | null
+    if (Object.prototype.hasOwnProperty.call(body, "endDate")) {
+      const raw = body?.endDate
+      if (raw == null) {
+        nextEndDate = null
+      } else if (String(raw).trim() === "") {
+        nextEndDate = null
+      } else {
+        const parsed = new Date(String(raw))
+        if (isNaN(parsed.getTime())) {
+          // If invalid, clear to null (safer than throwing)
+          nextEndDate = null
+        } else {
+          nextEndDate = parsed.toISOString()
+        }
+      }
+    } else {
+      nextEndDate = toIso(cur.end_date)
+    }
+
     const next = {
       title: body?.title != null ? String(body.title).trim() : String(cur.title),
       date: body?.date != null ? new Date(String(body.date)).toISOString() : toIso(cur.date),
+      endDate: nextEndDate,
       location: body?.location != null ? (body.location ? String(body.location).trim() : null) : (cur.location ?? null),
       city: body?.city != null ? (body.city ? String(body.city).trim() : null) : (cur.city ?? null),
       state: body?.state != null ? (body.state ? String(body.state).trim() : null) : (cur.state ?? null),
@@ -51,6 +76,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       UPDATE events
       SET title = ${next.title},
           date = ${next.date},
+          end_date = ${next.endDate},
           location = ${next.location},
           city = ${next.city},
           state = ${next.state},

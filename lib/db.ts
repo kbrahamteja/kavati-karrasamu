@@ -1,5 +1,12 @@
-export function hasDbUrl() {
-  const url =
+import { neon, neonConfig } from "@neondatabase/serverless"
+
+// Quieter console in browsers and better caching in dev
+neonConfig.disableWarningInBrowsers = true
+neonConfig.fetchConnectionCache = true
+neonConfig.poolQueryViaFetch = true
+
+function getDbUrl(): string | undefined {
+  return (
     process.env.NEON_NEON_DATABASE_URL ||
     process.env.NEON_POSTGRES_URL ||
     process.env.NEON_POSTGRES_PRISMA_URL ||
@@ -7,26 +14,21 @@ export function hasDbUrl() {
     process.env.POSTGRES_URL ||
     process.env.POSTGRES_PRISMA_URL ||
     process.env.POSTGRES_URL_NON_POOLING
+  )
+}
+
+export function hasDbUrl() {
+  const url = getDbUrl()
   return typeof url === "string" && /postgres(ql)?:\/\//i.test(url)
 }
 
-import { neon } from "@neondatabase/serverless"
-
 export function getSql() {
-  const url =
-    process.env.NEON_DATABASE_URL ||
-    process.env.NEON_POSTGRES_URL ||
-    process.env.NEON_POSTGRES_PRISMA_URL ||
-    process.env.NEON_POSTGRES_URL_NON_POOLING ||
-    process.env.POSTGRES_URL ||
-    process.env.POSTGRES_PRISMA_URL ||
-    process.env.POSTGRES_URL_NON_POOLING
-
-  if (!url) {
-    throw new Error("Database URL missing")
-  }
+  const url = getDbUrl()
+  if (!url) throw new Error("Database URL missing. Set NEON_DATABASE_URL in your project settings.")
   return neon(url)
 }
+
+// Ensure tables
 
 export async function ensureEnquiries(sql: ReturnType<typeof getSql>) {
   await sql /* sql */`
@@ -48,6 +50,7 @@ export async function ensureEvents(sql: ReturnType<typeof getSql>) {
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
       date TIMESTAMPTZ NOT NULL,
+      end_date TIMESTAMPTZ,
       location TEXT,
       city TEXT,
       state TEXT,
@@ -58,6 +61,9 @@ export async function ensureEvents(sql: ReturnType<typeof getSql>) {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
+  // Ensure column exists for older tables
+  await sql /* sql */`ALTER TABLE events ADD COLUMN IF NOT EXISTS end_date TIMESTAMPTZ`
+  await sql /* sql */`CREATE INDEX IF NOT EXISTS idx_events_date ON events(date)`
 }
 
 export async function ensureLocations(sql: ReturnType<typeof getSql>) {
@@ -71,4 +77,5 @@ export async function ensureLocations(sql: ReturnType<typeof getSql>) {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
+  await sql /* sql */`CREATE INDEX IF NOT EXISTS idx_locations_active ON locations(active)`
 }

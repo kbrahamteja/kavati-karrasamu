@@ -16,6 +16,7 @@ export const initialSeed = {
       id: "e1",
       title: "Intro Workshop: Silambam Basics",
       date: new Date(Date.now() + 1000 * 60 * 60 * 24 * 14).toISOString(),
+      endDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 14 + 2 * 60 * 60 * 1000).toISOString(), // +2h
       location: "Community Hall, Chennai",
       city: "Chennai",
       state: "Tamil Nadu",
@@ -86,7 +87,6 @@ export const initialSeed = {
       facebook: "https://facebook.com/",
       instagram: "https://instagram.com/",
     },
-    // Admin can set these from Settings; left blank by default
     website: "",
     contactEmail: "",
   } as Org,

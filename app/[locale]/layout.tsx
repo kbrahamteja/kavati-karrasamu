@@ -1,5 +1,7 @@
 "use client"
 
+import type React from "react"
+
 import Link from "next/link"
 import { usePathname, useParams } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -9,7 +11,7 @@ import { ContentProvider } from "@/components/content-provider"
 import { AuthProvider, useAuth } from "@/components/auth-provider"
 import { ColorThemeProvider } from "@/components/color-theme-provider"
 import { ColorPicker } from "@/components/color-picker"
-import { Shield, LogIn, LogOut, Menu } from 'lucide-react'
+import { Shield, LogIn, LogOut, Menu } from "lucide-react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { brandName } from "@/lib/brand"
 import { t } from "@/lib/i18n"
@@ -63,7 +65,7 @@ function Header({ locale }: { locale: string }) {
   ]
 
   const showInlineNav = !isAdminRoute
-  const inlineLinks = isAdmin ? adminNav : publicNav
+  const inlineLinks = publicNav
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 w-full border-b bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60 shadow-sm">
@@ -91,11 +93,7 @@ function Header({ locale }: { locale: string }) {
                 <div className="flex-1 overflow-y-auto">
                   <nav className="p-4 grid gap-2">
                     {(isAdmin ? adminNav : publicNav).map((n) => (
-                      <Link
-                        key={n.href}
-                        href={n.href}
-                        className="rounded-md px-3 py-2 text-sm hover:bg-muted"
-                      >
+                      <Link key={n.href} href={n.href} className="rounded-md px-3 py-2 text-sm hover:bg-muted">
                         {n.label}
                       </Link>
                     ))}
@@ -105,10 +103,7 @@ function Header({ locale }: { locale: string }) {
                 {/* Footer actions in sheet */}
                 <div className="border-t p-4 grid gap-2">
                   {!isAdmin ? (
-                    <Link
-                      href={`/${locale}/admin/login`}
-                      className="rounded-md px-3 py-2 text-sm hover:bg-muted"
-                    >
+                    <Link href={`/${locale}/admin/login`} className="rounded-md px-3 py-2 text-sm hover:bg-muted">
                       {t(locale, "nav_admin")}
                     </Link>
                   ) : (
@@ -148,14 +143,14 @@ function Header({ locale }: { locale: string }) {
                   href={n.href}
                   className={cn(
                     "text-sm hover:text-foreground relative",
-                    active ? "font-semibold" : "text-muted-foreground"
+                    active ? "font-semibold" : "text-muted-foreground",
                   )}
                 >
                   <span>{n.label}</span>
                   <span
                     className={cn(
                       "absolute left-0 -bottom-1 h-[2px] w-full rounded",
-                      active ? "opacity-100" : "opacity-0"
+                      active ? "opacity-100" : "opacity-0",
                     )}
                     style={{ backgroundColor: "var(--theme-primary)" }}
                     aria-hidden
@@ -190,7 +185,7 @@ function Header({ locale }: { locale: string }) {
                   </Button>
                 </Link>
               )}
-              <Button variant="outline" size="sm" onClick={logout} className="hidden sm:inline-flex">
+              <Button variant="outline" size="sm" onClick={logout} className="hidden sm:inline-flex bg-transparent">
                 <LogOut className="h-4 w-4 mr-1" />
                 {t(locale, "logout")}
               </Button>
@@ -217,9 +212,7 @@ function Footer({ locale }: { locale: string }) {
             />
             <span>{brandName(locale)}</span>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t(locale, "footer_tagline")}
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{t(locale, "footer_tagline")}</p>
         </div>
         <div>
           <div className="font-medium mb-2">{t(locale, "links_title")}</div>

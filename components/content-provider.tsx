@@ -4,7 +4,6 @@ import type React from "react"
 
 import { createContext, useContext, useEffect, useMemo, useReducer } from "react"
 import { initialSeed } from "@/lib/sample-data"
-import { nanoid } from "nanoid"
 
 export type Slide = {
   id: string
@@ -18,6 +17,7 @@ export type EventItem = {
   id: string
   title: string
   date: string
+  endDate?: string | null
   location?: string | null
   city?: string | null
   state?: string | null
@@ -79,14 +79,14 @@ type Action =
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "ADD_SLIDE":
-      return { ...state, slides: [{ id: nanoid(), ...action.payload }, ...state.slides] }
+      return { ...state, slides: [{ id: crypto.randomUUID(), ...action.payload }, ...state.slides] }
     case "UPDATE_SLIDE":
       return { ...state, slides: state.slides.map((s) => (s.id === action.id ? { ...s, ...action.payload } : s)) }
     case "REMOVE_SLIDE":
       return { ...state, slides: state.slides.filter((s) => s.id !== action.id) }
 
     case "ADD_EVENT":
-      return { ...state, events: [{ id: nanoid(), ...action.payload }, ...state.events] }
+      return { ...state, events: [{ id: crypto.randomUUID(), ...action.payload }, ...state.events] }
     case "UPDATE_EVENT":
       return { ...state, events: state.events.map((e) => (e.id === action.id ? { ...e, ...action.payload } : e)) }
     case "REMOVE_EVENT":
@@ -95,7 +95,7 @@ function reducer(state: State, action: Action): State {
       return { ...state, events: action.payload }
 
     case "ADD_MEDIA":
-      return { ...state, media: [{ id: nanoid(), ...action.payload }, ...state.media] }
+      return { ...state, media: [{ id: crypto.randomUUID(), ...action.payload }, ...state.media] }
     case "REMOVE_MEDIA":
       return { ...state, media: state.media.filter((m) => m.id !== action.id) }
 
@@ -103,7 +103,7 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         enquiries: [
-          { id: nanoid(), createdAt: new Date().toISOString(), handled: false, ...action.payload },
+          { id: crypto.randomUUID(), createdAt: new Date().toISOString(), handled: false, ...action.payload },
           ...state.enquiries,
         ],
       }
@@ -115,7 +115,7 @@ function reducer(state: State, action: Action): State {
       return { ...state, enquiries: action.payload }
 
     case "ADD_LOCATION":
-      return { ...state, locations: [{ id: nanoid(), ...action.payload }, ...state.locations] }
+      return { ...state, locations: [{ id: crypto.randomUUID(), ...action.payload }, ...state.locations] }
     case "UPDATE_LOCATION":
       return { ...state, locations: state.locations.map((l) => (l.id === action.id ? { ...l, ...action.payload } : l)) }
     case "REMOVE_LOCATION":
@@ -240,11 +240,8 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
             body: JSON.stringify(payload),
           })
           if (!res.ok) throw new Error()
-          const created = (await res.json()) as EventItem
-          // Refresh from server to keep canonical ids
           await reloadEvents()
         } catch {
-          // Fallback optimistic
           dispatch({ type: "ADD_EVENT", payload })
         }
       },
@@ -258,10 +255,9 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
             body: JSON.stringify(payload),
           })
           if (!res.ok) throw new Error()
-          // Optionally re-sync
           await reloadEvents()
         } catch {
-          // keep optimistic changes
+          // keep optimistic
         }
       },
       removeEvent: async (id) => {
@@ -272,7 +268,6 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
           const res = await fetch(`/api/events/${id}`, { method: "DELETE" })
           if (!res.ok) throw new Error()
         } catch {
-          // revert on failure
           dispatch({ type: "SET_EVENTS", payload: prev })
         }
       },

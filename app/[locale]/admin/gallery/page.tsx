@@ -6,11 +6,25 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Trash2 } from 'lucide-react'
-import { useState } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Trash2 } from "lucide-react"
+import { useMemo, useState } from "react"
 import { DropzoneUpload } from "@/components/dropzone-upload"
 import { useParams } from "next/navigation"
 import { t } from "@/lib/i18n"
+
+function OrDivider() {
+  return (
+    <div className="relative my-2">
+      <div className="h-px w-full bg-border" />
+      <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2 text-[10px] text-muted-foreground">
+        {"or"}
+      </span>
+    </div>
+  )
+}
+
+type Filter = "all" | "image" | "video" | "instagram"
 
 export default function ManageGallery() {
   const { state, addMedia, removeMedia } = useContent()
@@ -20,6 +34,7 @@ export default function ManageGallery() {
   const [type, setType] = useState<"image" | "video" | "instagram">("image")
   const [url, setUrl] = useState("")
   const [title, setTitle] = useState("")
+  const [filter, setFilter] = useState<Filter>("all")
 
   async function deleteFromBlob(maybeUrl: string) {
     try {
@@ -34,9 +49,18 @@ export default function ManageGallery() {
 
   const showUploader = type === "image" || type === "video"
   const urlLabel =
-    type === "image" ? t(locale, "image_label") + " URL" : type === "video" ? t(locale, "video_label") + " URL" : t(locale, "instagram_label") + " URL"
+    type === "image"
+      ? t(locale, "image_label") + " URL"
+      : type === "video"
+        ? t(locale, "video_label") + " URL"
+        : t(locale, "instagram_label") + " URL"
 
   const acceptForType = type === "image" ? "image/*" : type === "video" ? "video/*" : "image/*,video/*"
+
+  const filtered = useMemo(() => {
+    if (filter === "all") return state.media
+    return state.media.filter((m) => m.type === filter)
+  }, [state.media, filter])
 
   return (
     <div className="grid gap-6">
@@ -74,7 +98,7 @@ export default function ManageGallery() {
             <Input placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
             {showUploader && (
               <>
-                <div className="text-xs text-muted-foreground">{t(locale, "drag_files_below")}</div>
+                <OrDivider />
                 <DropzoneUpload
                   accept={acceptForType}
                   multiple={true}
@@ -86,7 +110,7 @@ export default function ManageGallery() {
                     })
                   }}
                   label={t(locale, "drop_label")}
-                  className="h-32 w-full"
+                  className="h-auto"
                 />
               </>
             )}
@@ -110,16 +134,42 @@ export default function ManageGallery() {
         </CardContent>
       </Card>
 
+      {/* Filter bar for categories */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground">{"Filter:"}</span>
+        <Button size="sm" variant={filter === "all" ? "default" : "outline"} onClick={() => setFilter("all")}>
+          All
+        </Button>
+        <Button size="sm" variant={filter === "image" ? "default" : "outline"} onClick={() => setFilter("image")}>
+          Images
+        </Button>
+        <Button size="sm" variant={filter === "video" ? "default" : "outline"} onClick={() => setFilter("video")}>
+          Videos
+        </Button>
+        <Button
+          size="sm"
+          variant={filter === "instagram" ? "default" : "outline"}
+          onClick={() => setFilter("instagram")}
+        >
+          Instagram
+        </Button>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {state.media.map((m) => (
+        {filtered.map((m) => (
           <Card key={m.id} className="overflow-hidden">
+            <div className="flex items-center justify-between px-6 pt-4">
+              <Badge variant="secondary" className="text-[10px]">
+                {m.type.toUpperCase()}
+              </Badge>
+            </div>
             {m.type === "image" ? (
               <img src={m.url || "/placeholder.svg"} alt={m.title || "Image"} className="w-full h-40 object-cover" />
             ) : m.type === "video" ? (
               <video className="w-full h-40 object-cover" src={m.url} controls />
             ) : (
-              <div className="w-full h-40 flex items-center justify-center text-xs text-muted-foreground">
-                {"Instagram: "}{m.url}
+              <div className="w-full h-40 flex items-center justify-center text-xs text-muted-foreground px-4 text-center">
+                {"Instagram URL:"} <br /> {m.url}
               </div>
             )}
             <CardContent className="pt-4 flex items-center justify-between">

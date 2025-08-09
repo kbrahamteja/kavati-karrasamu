@@ -1,0 +1,48 @@
+/// app/layout.tsx
+import type { Metadata } from 'next'
+import './globals.css'
+
+const TITLE = 'Kavati Karrasamu — Silambam Martial Arts Training'
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: 'Silambam Martial Arts Training',
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en">
+      <head>
+        {/* JSON-LD scripts remain here */}
+        <script type="application/ld+json">
+          {`{
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "Kavati Karrasamu",
+            "url": "https://kavatikarrasamu.com"
+          }`}
+        </script>
+        <script type="application/ld+json">
+          {`{
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "Kavati Karrasamu",
+            "description": "Silambam Martial Arts Training",
+            "url": "https://kavatikarrasamu.com"
+          }`}
+        </script>
+      </head>
+      <body>{children}</body>
+    </html>
+  )
+}
+
+// lib/db.ts
+import { neon, neonConfig } from "@neondatabase/serverless"
+neonConfig.disableWarningInBrowsers = true
+
+// /** rest of code here **/
